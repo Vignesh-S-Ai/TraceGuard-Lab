@@ -1,0 +1,22 @@
+[
+  {
+    "uid": { "type": "TraceGuard::User", "id": "alice" },
+    "attrs": { "tenantId": "tenant-a" },
+    "parents": []
+  },
+  {
+    "uid": { "type": "TraceGuard::User", "id": "bob" },
+    "attrs": { "tenantId": "tenant-b" },
+    "parents": []
+  },
+  {
+    "uid": { "type": "TraceGuard::Invoice", "id": "invoice-a-001" },
+    "attrs": { "tenantId": "tenant-a" },
+    "parents": []
+  },
+  {
+    "uid": { "type": "TraceGuard::Invoice", "id": "invoice-b-001" },
+    "attrs": { "tenantId": "tenant-b" },
+    "parents": []
+  }
+]

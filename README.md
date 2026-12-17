@@ -31,3 +31,15 @@ Open http://127.0.0.1:8000/docs for the API explorer.
 - No real customer records, payments, or credentials.
 - Missing or uncorrelated evidence must never be treated as proof of a security violation.
 - AWS-managed identity tokens must never be forged, decoded, modified, set, or stripped.
+
+## Cedar policy check
+
+The local Cedar CLI is pinned to 4.12.0 and stored under `.tools/cedar/` (ignored by Git). Its official release archive was downloaded from cedar-policy/cedar and SHA-256 verified before extraction.
+
+Run:
+
+```powershell
+.\scripts\check_cedar.ps1
+```
+
+The check expects Alice reading a same-tenant invoice to ALLOW and reading another tenant's invoice to DENY.

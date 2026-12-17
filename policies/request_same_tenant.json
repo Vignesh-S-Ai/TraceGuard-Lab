@@ -1,0 +1,6 @@
+{
+  "principal": "TraceGuard::User::\"alice\"",
+  "action": "TraceGuard::Action::\"readInvoice\"",
+  "resource": "TraceGuard::Invoice::\"invoice-a-001\"",
+  "context": {}
+}
