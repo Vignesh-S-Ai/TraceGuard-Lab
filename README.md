@@ -104,6 +104,7 @@ Local Cedar scenarios are labelled `LOCAL_SYNTHETIC_CEDAR_HARNESS_NOT_LIVE_AGENT
 - [Under-three-minute demo script](docs/DEMO_SCRIPT.md)
 - [AWS deployment notes](docs/AWS_DEPLOYMENT.md)
 - [AWS Support quota escalation draft](docs/AWS_SUPPORT_ESCALATION.md)
+- [Submission brief](docs/SUBMISSION_BRIEF.md)
 
 ## Evidence and verdict semantics
 
