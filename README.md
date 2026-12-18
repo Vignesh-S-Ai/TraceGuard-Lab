@@ -85,6 +85,12 @@ Invoke-RestMethod http://127.0.0.1:8001/v1/lab/missing-resource-evidence
 
 Local Cedar scenarios are labelled `LOCAL_SYNTHETIC_CEDAR_HARNESS_NOT_LIVE_AGENTCORE`.
 
+## Submission materials
+
+- [Project write-up](docs/PROJECT_WRITEUP.md)
+- [Under-three-minute demo script](docs/DEMO_SCRIPT.md)
+- [AWS deployment notes](docs/AWS_DEPLOYMENT.md)
+
 ## Evidence and verdict semantics
 
 A verdict is based on evidence correlated to the same `test_id` and `operation_id`.
