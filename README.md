@@ -4,6 +4,10 @@
 
 TraceGuard executes controlled authorization scenarios, evaluates policy and execution evidence, and independently checks protected-resource state. Every operation receives a **PASS**, **FAIL**, or **INCONCLUSIVE** verdict.
 
+## Winter-season motivation and scope
+
+Volunteer groups coordinating winter-relief purchases may use AI-assisted workflows to approve supplier reimbursements across multiple organisations. A cross-tenant approval leak or a refund issued before approval could undermine trust and divert limited resources. TraceGuard tests the authorization and session-isolation layer such workflows depend on. The current prototype demonstrates this with synthetic tenant and invoice/refund records; it does **not** implement blanket inventory, pickup routing, or real relief distribution.
+
 ## Current live AWS deployment
 
 The project is connected to real AWS resources in **Asia Pacific (Mumbai), `ap-south-1`**:
@@ -44,6 +48,15 @@ Open:
 - API explorer: http://127.0.0.1:8001/docs
 
 The dashboard reads the latest local evaluation report produced from captured AWS evidence.
+
+### Public demo dashboard
+
+A sanitized, static snapshot of the latest controlled AWS run is hosted on Amazon S3 website hosting:
+
+- **Public dashboard:** http://traceguard-showcase-913039435981-ap-south-1.s3-website.ap-south-1.amazonaws.com/
+- The public snapshot contains scenario labels, expected/observed decisions, resource-effect outcomes, verdicts, and aggregate metrics only.
+- It excludes account ARNs, test/operation identifiers, credentials, and detailed evidence. Full run evidence remains in the separate private, encrypted evidence bucket.
+- This is a published snapshot, not a live API. The interactive FastAPI dashboard remains available locally at the URLs above.
 
 ## Run tests
 

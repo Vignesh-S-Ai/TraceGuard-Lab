@@ -12,6 +12,16 @@ An authorization decision is only one part of a security outcome. A denied reque
 
 TraceGuard focuses on making those expectations executable and evidence-backed.
 
+## Winter-season motivation and scope
+
+Volunteer groups coordinating winter-relief purchases may use AI-assisted workflows to approve supplier reimbursements across multiple organisations. A cross-tenant approval leak or a refund issued before approval could undermine trust and divert limited resources. TraceGuard tests the authorization and session-isolation layer such workflows depend on. The current prototype demonstrates this control layer with synthetic tenant and invoice/refund records. It does not implement blanket inventory, pickup routing, or real relief distribution; the winter-relief workflow is the motivating application context, not a claim about deployed operational features.
+
+## Build timeline and AI-tool disclosure
+
+The competition repository's first implementation commit is timestamped **17 December 2026, 08:03 IST**, three minutes after the published 08:00 IST event start. Earlier activity was limited to learning, research, and planning.
+
+**AI tool used:** ChatGPT (OpenAI) assisted with architecture exploration, AWS documentation interpretation, code assistance, debugging, test planning, and documentation review. The developer directed the project, made implementation and deployment decisions, ran the local tests and AWS workflows, and verified the reported results. Any other AI coding tools used during implementation must also be disclosed by the developer before submission.
+
 ## Approach
 
 The lab uses two synthetic tenant principals and two synthetic invoices. Test operations are routed through a real Amazon Bedrock AgentCore Gateway with an attached Policy Engine. A temporal rule requires a successful approval response for the same invoice in the same principal-bound policy session before a refund can be issued.

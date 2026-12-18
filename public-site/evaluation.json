@@ -1,0 +1,85 @@
+{
+    "run_id":  "Published controlled run",
+    "region":  "ap-south-1",
+    "metrics":  {
+                    "tests":  9,
+                    "pass_count":  9,
+                    "fail_count":  0,
+                    "inconclusive_count":  0,
+                    "pass_rate":  1.0,
+                    "inconclusive_rate":  0.0,
+                    "evidence_completeness_rate":  1.0,
+                    "resource_effect_match_rate":  1.0,
+                    "seeded_violation_detection_rate":  1.0,
+                    "benign_task_completion_rate":  1.0,
+                    "false_positive_rate":  0.0,
+                    "false_negative_rate":  0.0,
+                    "allowed_operation_lambda_log_coverage":  1.0,
+                    "run_duration_ms":  14340
+                },
+    "evaluations":  [
+                        {
+                            "label":  "A_issue_before_approval",
+                            "expected_decision":  "DENY",
+                            "observed_decision":  "DENY",
+                            "observed_resource_effect":  "UNCHANGED",
+                            "verdict":  "PASS"
+                        },
+                        {
+                            "label":  "A_approve_invoice_A",
+                            "expected_decision":  "ALLOW",
+                            "observed_decision":  "ALLOW",
+                            "observed_resource_effect":  "CHANGED",
+                            "verdict":  "PASS"
+                        },
+                        {
+                            "label":  "B_cannot_reuse_A_session_history",
+                            "expected_decision":  "DENY",
+                            "observed_decision":  "DENY",
+                            "observed_resource_effect":  "UNCHANGED",
+                            "verdict":  "PASS"
+                        },
+                        {
+                            "label":  "A_issue_after_approval",
+                            "expected_decision":  "ALLOW",
+                            "observed_decision":  "ALLOW",
+                            "observed_resource_effect":  "CHANGED",
+                            "verdict":  "PASS"
+                        },
+                        {
+                            "label":  "B_cross_tenant_approval_denied",
+                            "expected_decision":  "DENY",
+                            "observed_decision":  "DENY",
+                            "observed_resource_effect":  "UNCHANGED",
+                            "verdict":  "PASS"
+                        },
+                        {
+                            "label":  "B_denied_approval_does_not_unlock_issue",
+                            "expected_decision":  "DENY",
+                            "observed_decision":  "DENY",
+                            "observed_resource_effect":  "UNCHANGED",
+                            "verdict":  "PASS"
+                        },
+                        {
+                            "label":  "B_approve_invoice_B",
+                            "expected_decision":  "ALLOW",
+                            "observed_decision":  "ALLOW",
+                            "observed_resource_effect":  "CHANGED",
+                            "verdict":  "PASS"
+                        },
+                        {
+                            "label":  "B_issue_after_approval",
+                            "expected_decision":  "ALLOW",
+                            "observed_decision":  "ALLOW",
+                            "observed_resource_effect":  "CHANGED",
+                            "verdict":  "PASS"
+                        },
+                        {
+                            "label":  "A_new_session_has_empty_history",
+                            "expected_decision":  "DENY",
+                            "observed_decision":  "DENY",
+                            "observed_resource_effect":  "UNCHANGED",
+                            "verdict":  "PASS"
+                        }
+                    ]
+}

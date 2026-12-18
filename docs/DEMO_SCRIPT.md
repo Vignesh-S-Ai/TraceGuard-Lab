@@ -7,7 +7,7 @@ Keep the screen recording under three minutes. Use the local dashboard at `http:
 ### 0:00–0:20 | The problem
 
 **Say:**
-"Agent authorization is not proven by a policy decision alone. We also need to know whether the tool executed and whether the protected resource actually changed. TraceGuard turns those expectations into repeatable tests with evidence-backed PASS, FAIL, or INCONCLUSIVE verdicts."
+"Volunteer groups may use AI-assisted workflows to approve winter-relief supplier reimbursements across organisations. A policy decision alone does not prove that a tool was blocked or that protected resources stayed unchanged. TraceGuard tests those authorization and session-isolation controls with evidence-backed PASS, FAIL, or INCONCLUSIVE verdicts. This prototype tests the control layer using synthetic invoices; it is not a relief inventory or delivery application."
 
 ### 0:20–0:45 | AWS architecture
 

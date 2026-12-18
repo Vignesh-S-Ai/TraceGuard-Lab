@@ -20,6 +20,16 @@ The managed AgentCore Runtime creation failed with ServiceLimitExceeded: maxAgen
 
 The fallback is a local Strands process that connects to the deployed AgentCore Gateway using the two dedicated synthetic tenant profiles. This preserves live AWS authorization testing while the account quota remains unavailable.
 
+## Public demonstration dashboard
+
+A separate S3 website bucket hosts a sanitized static snapshot for judges:
+
+- URL: http://traceguard-showcase-913039435981-ap-south-1.s3-website.ap-south-1.amazonaws.com/
+- Only the dashboard HTML and a reduced evaluation JSON are public.
+- The public JSON omits AWS ARNs, account identifiers, test IDs, operation IDs, and detailed evidence.
+- The original evidence bucket remains private, encrypted, and lifecycle-managed.
+- S3 website endpoints use HTTP. The public page is a static snapshot; the FastAPI dashboard/API remains local.
+
 ## Live temporal test evidence
 
 The captured run contains nine scenarios. Each operation has a unique test ID and operation ID. The harness captures the Gateway result and reads the protected DynamoDB record consistently before and after each tool call. Allowed Lambda executions are correlated to structured Lambda log events. Denied calls are identified from explicit Gateway authorization-denial responses; absence of Lambda logs is not treated as proof by itself.
