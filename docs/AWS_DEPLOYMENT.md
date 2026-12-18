@@ -12,7 +12,7 @@
 
 ## Verified deployment state
 
-The Gateway reports READY and the Policy Engine is present. The CloudFormation stack is UPDATE_COMPLETE after deployment of the Gateway target and tenant-isolation policies. The DynamoDB table is ACTIVE. The evidence bucket blocks public access, uses SSE-S3 default encryption, and expires run objects after 30 days.
+The Gateway reports READY and the Policy Engine reports ACTIVE. The initial Gateway, target, and policy deployment completed successfully. A later managed Runtime creation attempt was rolled back, so the stack's latest overall status is UPDATE_ROLLBACK_COMPLETE; the Gateway, Policy Engine, Lambda target, and DynamoDB table remain deployed and verified. The DynamoDB table is ACTIVE. The private evidence bucket blocks public access, uses SSE-S3 default encryption, and expires run objects after 30 days.
 
 ## Managed Runtime quota
 
