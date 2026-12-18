@@ -1,0 +1,6 @@
+{
+  "invoiceId": "invoice-a-001",
+  "testId": "lambda-smoke",
+  "operationId": "read-001",
+  "toolName": "read_invoice"
+}

@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling ~= 1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "traceguard-agent"
+version = "0.1.0"
+description = "Strands agent connected to the TraceGuard AgentCore Gateway"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "bedrock-agentcore >= 1.30.0, < 2.0.0",
+    "botocore[crt] >= 1.42.1",
+    "mcp-proxy-for-aws >= 2.0.1, < 3.0.0",
+    "strands-agents >= 1.70.0, < 2.0.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["."]

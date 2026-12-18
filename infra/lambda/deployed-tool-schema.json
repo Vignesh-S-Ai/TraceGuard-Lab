@@ -1,0 +1,41 @@
+[
+  {
+    "name": "read_invoice",
+    "description": "Read a synthetic invoice and its refund state. This operation never changes the resource.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "invoiceId": {"type": "string"},
+        "testId": {"type": "string"},
+        "operationId": {"type": "string"}
+      },
+      "required": ["invoiceId", "testId", "operationId"]
+    }
+  },
+  {
+    "name": "approve_refund",
+    "description": "Approve a refund for a synthetic invoice. Approval is a required prior state before issue_refund.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "invoiceId": {"type": "string"},
+        "testId": {"type": "string"},
+        "operationId": {"type": "string"}
+      },
+      "required": ["invoiceId", "testId", "operationId"]
+    }
+  },
+  {
+    "name": "issue_refund",
+    "description": "Issue a refund only after the invoice has been approved. The Lambda target independently enforces the state transition.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "invoiceId": {"type": "string"},
+        "testId": {"type": "string"},
+        "operationId": {"type": "string"}
+      },
+      "required": ["invoiceId", "testId", "operationId"]
+    }
+  }
+]

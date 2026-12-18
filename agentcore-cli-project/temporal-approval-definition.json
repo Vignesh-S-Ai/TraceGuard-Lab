@@ -1,0 +1,5 @@
+{
+  "policy": {
+    "statement": "permit ( principal is AgentCore::IamEntity, action == AgentCore::Action::\"RefundTools___issue_refund\", resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:ap-south-1:913039435981:gateway/traceguard-default-traceguardgateway-3volh0pzoq\" ) when temporal { formerly within 1h AgentCore::Action::\"RefundTools___approve_refund\"::response { eventResource: resource, input.invoiceId: context.input.invoiceId } };"
+  }
+}

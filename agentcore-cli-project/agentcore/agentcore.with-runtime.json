@@ -1,0 +1,48 @@
+{
+  "name": "TraceGuard",
+  "version": 2,
+  "managedBy": "CDK",
+  "runtimes": [
+    {
+      "name": "agent",
+      "modelProvider": "Bedrock",
+      "build": "CodeZip",
+      "entrypoint": "main.py",
+      "codeLocation": "app/agent",
+      "runtimeVersion": "PYTHON_3_14",
+      "protocol": "HTTP"
+    }
+  ],
+  "memories": [],
+  "knowledgeBases": [],
+  "credentials": [],
+  "evaluators": [],
+  "onlineEvalConfigs": [],
+  "agentCoreGateways": [
+    {
+      "name": "TraceGuardGateway",
+      "protocolType": "None",
+      "description": "Authenticated gateway for TraceGuard synthetic refund tools",
+      "targets": [
+        {
+          "name": "RefundTools",
+          "targetType": "lambdaFunctionArn",
+          "lambdaFunctionArn": {
+            "lambdaArn": "arn:aws:lambda:ap-south-1:913039435981:function:traceguard-refund-tools",
+            "toolSchemaFile": "tools.json"
+          }
+        }
+      ],
+      "authorizerType": "AWS_IAM",
+      "enableSemanticSearch": false,
+      "exceptionLevel": "NONE",
+      "tags": {
+        "project": "TraceGuard",
+        "env": "hackathon"
+      }
+    }
+  ],
+  "policyEngines": [],
+  "configBundles": [],
+  "harnesses": []
+}

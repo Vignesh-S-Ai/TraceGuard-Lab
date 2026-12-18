@@ -1,0 +1,11 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "InvokeTraceGuardGateway",
+      "Effect": "Allow",
+      "Action": "bedrock-agentcore:InvokeGateway",
+      "Resource": "arn:aws:bedrock-agentcore:ap-south-1:913039435981:gateway/traceguard-default-traceguardgateway-3volh0pzoq"
+    }
+  ]
+}

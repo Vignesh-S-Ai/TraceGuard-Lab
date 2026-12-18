@@ -1,0 +1,8 @@
+{
+  "name": "RefundTools",
+  "targetType": "lambdaFunctionArn",
+  "lambdaFunctionArn": {
+    "lambdaArn": "arn:aws:lambda:ap-south-1:913039435981:function:traceguard-refund-tools",
+    "toolSchemaFile": "tools.json"
+  }
+}

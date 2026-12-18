@@ -1,0 +1,8 @@
+{
+  "invoiceId": {"S": "invoice-a-001"},
+  "tenantId": {"S": "tenant-a"},
+  "amount": {"N": "1500"},
+  "approved": {"BOOL": false},
+  "refunded": {"BOOL": false},
+  "status": {"S": "OPEN"}
+}

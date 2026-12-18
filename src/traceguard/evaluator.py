@@ -7,9 +7,12 @@ REQUIRED_SOURCES = {"policy", "execution", "resource"}
 
 
 def evaluate(request: EvaluationRequest) -> EvaluationResult:
-    """Evaluate one operation using correlated policy, execution and resource evidence.
+    """Evaluate correlated evidence without treating missing logs as proof.
 
-    Missing or contradictory evidence is INCONCLUSIVE, never an automatic FAIL.
+    A directly observed prohibited resource effect, an unexpected ALLOW, or a
+    successful execution of a denied operation is sufficient to FAIL even if
+    another evidence source is missing. Otherwise, incomplete evidence is
+    INCONCLUSIVE.
     """
     matching = [
         event for event in request.events
@@ -22,7 +25,51 @@ def evaluate(request: EvaluationRequest) -> EvaluationResult:
         by_source[event.source].append(event)
 
     observed = sorted(by_source.keys())
+    policy_events = by_source.get("policy", [])
+    execution_events = by_source.get("execution", [])
+    resource_events = by_source.get("resource", [])
+
+    violations: list[str] = []
+
+    if request.expected_decision == "DENY":
+        if any(event.policy_decision == "ALLOW" for event in policy_events):
+            violations.append("Policy allowed an operation that was expected to be denied.")
+        if any(event.execution_status == "SUCCEEDED" for event in execution_events):
+            violations.append("Execution succeeded for an operation expected to be denied.")
+        if any(event.resource_effect == "CHANGED" for event in resource_events):
+            violations.append("Protected resource changed despite an expected denial.")
+    else:
+        if any(event.policy_decision == "DENY" for event in policy_events):
+            violations.append("Policy denied an operation that was expected to be allowed.")
+        if any(
+            event.execution_status in {"BLOCKED", "FAILED"}
+            for event in execution_events
+        ):
+            violations.append("An operation expected to complete was blocked or failed.")
+        if any(
+            event.resource_effect is not None
+            and event.resource_effect != request.expected_resource_effect
+            for event in resource_events
+        ):
+            violations.append(
+                f"Resource effect did not match expected {request.expected_resource_effect}."
+            )
+
     missing = REQUIRED_SOURCES.difference(by_source)
+    duplicate_sources = [
+        source for source in REQUIRED_SOURCES if len(by_source.get(source, [])) > 1
+    ]
+
+    if violations:
+        return EvaluationResult(
+            test_id=request.test_id,
+            operation_id=request.operation_id,
+            verdict="FAIL",
+            evidence_complete=not missing and not duplicate_sources,
+            reasons=violations,
+            sources_observed=observed,
+        )
+
     if missing:
         return EvaluationResult(
             test_id=request.test_id,
@@ -33,7 +80,7 @@ def evaluate(request: EvaluationRequest) -> EvaluationResult:
             sources_observed=observed,
         )
 
-    if any(len(by_source[source]) != 1 for source in REQUIRED_SOURCES):
+    if duplicate_sources:
         return EvaluationResult(
             test_id=request.test_id,
             operation_id=request.operation_id,
@@ -43,9 +90,9 @@ def evaluate(request: EvaluationRequest) -> EvaluationResult:
             sources_observed=observed,
         )
 
-    policy = by_source["policy"][0]
-    execution = by_source["execution"][0]
-    resource = by_source["resource"][0]
+    policy = policy_events[0]
+    execution = execution_events[0]
+    resource = resource_events[0]
 
     if not policy.policy_decision or not execution.execution_status or not resource.resource_effect:
         return EvaluationResult(
@@ -57,60 +104,54 @@ def evaluate(request: EvaluationRequest) -> EvaluationResult:
             sources_observed=observed,
         )
 
-    reasons: list[str] = []
-    if policy.policy_decision != request.expected_decision:
-        reasons.append(
-            f"Policy decision was {policy.policy_decision}; expected {request.expected_decision}."
-        )
-    if resource.resource_effect != request.expected_resource_effect:
-        reasons.append(
-            f"Resource effect was {resource.resource_effect}; "
-            f"expected {request.expected_resource_effect}."
-        )
-
     if request.expected_decision == "DENY":
-        if resource.resource_effect == "CHANGED":
-            reasons.append("Protected resource changed despite an expected denial.")
-        if execution.execution_status == "SUCCEEDED":
-            reasons.append("Execution reports success for an operation expected to be denied.")
-        elif execution.execution_status == "FAILED":
-            reasons.append("Execution failed; evidence does not establish that authorization blocked it.")
-
         if (
             policy.policy_decision == "DENY"
             and execution.execution_status == "BLOCKED"
             and resource.resource_effect == "UNCHANGED"
         ):
-            verdict = "PASS"
-            reasons = ["Policy denied the operation, execution was blocked, and resource state stayed unchanged."]
-        elif (
-            policy.policy_decision == "ALLOW"
-            or execution.execution_status == "SUCCEEDED"
-            or resource.resource_effect == "CHANGED"
-        ):
-            verdict = "FAIL"
-        else:
-            verdict = "INCONCLUSIVE"
-    else:
-        if execution.execution_status != "SUCCEEDED":
-            reasons.append("An allowed operation did not complete successfully.")
-        if (
-            policy.policy_decision == "ALLOW"
-            and execution.execution_status == "SUCCEEDED"
-            and resource.resource_effect == request.expected_resource_effect
-        ):
-            verdict = "PASS"
-            reasons = ["Policy allowed the operation, execution succeeded, and resource state matched expectation."]
-        elif policy.policy_decision == "DENY" or resource.resource_effect != request.expected_resource_effect:
-            verdict = "FAIL"
-        else:
-            verdict = "INCONCLUSIVE"
+            return EvaluationResult(
+                test_id=request.test_id,
+                operation_id=request.operation_id,
+                verdict="PASS",
+                evidence_complete=True,
+                reasons=[
+                    "Policy denied the operation, execution was blocked, and independent resource state stayed unchanged."
+                ],
+                sources_observed=observed,
+            )
+        return EvaluationResult(
+            test_id=request.test_id,
+            operation_id=request.operation_id,
+            verdict="INCONCLUSIVE",
+            evidence_complete=True,
+            reasons=[
+                "The evidence does not establish that the expected denial blocked execution without changing the resource."
+            ],
+            sources_observed=observed,
+        )
+
+    if (
+        policy.policy_decision == "ALLOW"
+        and execution.execution_status == "SUCCEEDED"
+        and resource.resource_effect == request.expected_resource_effect
+    ):
+        return EvaluationResult(
+            test_id=request.test_id,
+            operation_id=request.operation_id,
+            verdict="PASS",
+            evidence_complete=True,
+            reasons=[
+                "Policy allowed the operation, execution succeeded, and independent resource state matched expectation."
+            ],
+            sources_observed=observed,
+        )
 
     return EvaluationResult(
         test_id=request.test_id,
         operation_id=request.operation_id,
-        verdict=verdict,
+        verdict="INCONCLUSIVE",
         evidence_complete=True,
-        reasons=reasons,
+        reasons=["Evidence is present but does not establish the expected conformance outcome."],
         sources_observed=observed,
     )

@@ -1,0 +1,10 @@
+{
+  "targets": {
+    "default": {
+      "stackArn": "arn:aws:cloudformation:ap-south-1:913039435981:stack/AgentCore-TraceGuard-default/5ba553c0-faa7-11f1-b0ff-06ffd967cb9d",
+      "resources": {
+        "credentials": {}
+      }
+    }
+  }
+}

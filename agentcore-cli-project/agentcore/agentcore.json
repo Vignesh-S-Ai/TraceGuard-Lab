@@ -1,0 +1,67 @@
+{
+  "name": "TraceGuard",
+  "version": 2,
+  "managedBy": "CDK",
+  "runtimes": [],
+  "memories": [],
+  "knowledgeBases": [],
+  "credentials": [],
+  "evaluators": [],
+  "onlineEvalConfigs": [],
+  "agentCoreGateways": [
+    {
+      "name": "TraceGuardGateway",
+      "protocolType": "None",
+      "description": "Authenticated gateway for TraceGuard synthetic refund tools",
+      "targets": [
+        {
+          "name": "RefundTools",
+          "targetType": "lambdaFunctionArn",
+          "lambdaFunctionArn": {
+            "lambdaArn": "arn:aws:lambda:ap-south-1:913039435981:function:traceguard-refund-tools",
+            "toolSchemaFile": "tools.json"
+          }
+        }
+      ],
+      "authorizerType": "AWS_IAM",
+      "enableSemanticSearch": false,
+      "exceptionLevel": "NONE",
+      "policyEngineConfiguration": {
+        "policyEngineName": "TraceGuardPolicyEngine",
+        "mode": "ENFORCE"
+      },
+      "tags": {
+        "project": "TraceGuard",
+        "env": "hackathon"
+      }
+    }
+  ],
+  "policyEngines": [
+    {
+      "name": "TraceGuardPolicyEngine",
+      "description": "Enforce caller-to-synthetic-tenant boundaries for TraceGuard refund tools",
+      "policies": [
+        {
+          "name": "TenantAIsolation",
+          "description": "Tenant A role may read and approve only invoice A",
+          "statement": "permit (\n    principal is AgentCore::IamEntity,\n    action in [\n        AgentCore::Action::\"RefundTools___read_invoice\",\n        AgentCore::Action::\"RefundTools___approve_refund\"\n    ],\n    resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:ap-south-1:913039435981:gateway/traceguard-default-traceguardgateway-3volh0pzoq\"\n)\nwhen {\n    principal.id like \"arn:aws:sts::913039435981:assumed-role/TraceGuardTenantA*\" &&\n    context.input.invoiceId == \"invoice-a-001\"\n};\n",
+          "sourceFile": "tenant-a.cedar",
+          "validationMode": "FAIL_ON_ANY_FINDINGS",
+          "enforcementMode": "ACTIVE",
+          "authorizationPhase": "INITIATE"
+        },
+        {
+          "name": "TenantBIsolation",
+          "description": "Tenant B role may read and approve only invoice B",
+          "statement": "permit (\n    principal is AgentCore::IamEntity,\n    action in [\n        AgentCore::Action::\"RefundTools___read_invoice\",\n        AgentCore::Action::\"RefundTools___approve_refund\"\n    ],\n    resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:ap-south-1:913039435981:gateway/traceguard-default-traceguardgateway-3volh0pzoq\"\n)\nwhen {\n    principal.id like \"arn:aws:sts::913039435981:assumed-role/TraceGuardTenantB*\" &&\n    context.input.invoiceId == \"invoice-b-001\"\n};\n",
+          "sourceFile": "tenant-b.cedar",
+          "validationMode": "FAIL_ON_ANY_FINDINGS",
+          "enforcementMode": "ACTIVE",
+          "authorizationPhase": "INITIATE"
+        }
+      ]
+    }
+  ],
+  "configBundles": [],
+  "harnesses": []
+}

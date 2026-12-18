@@ -1,0 +1,6 @@
+{
+  "invoiceId": "invoice-a-001",
+  "testId": "lambda-smoke",
+  "operationId": "approve-001",
+  "toolName": "approve_refund"
+}

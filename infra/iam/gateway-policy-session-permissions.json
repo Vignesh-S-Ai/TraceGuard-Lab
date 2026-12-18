@@ -1,0 +1,34 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "PolicyEngineConfiguration",
+      "Effect": "Allow",
+      "Action": ["bedrock-agentcore:GetPolicyEngine"],
+      "Resource": [
+        "arn:aws:bedrock-agentcore:ap-south-1:913039435981:policy-engine/TraceGuard_default_TraceGuardPolicyEngine-71b9mqnv3b"
+      ]
+    },
+    {
+      "Sid": "PolicyEngineAuthorization",
+      "Effect": "Allow",
+      "Action": [
+        "bedrock-agentcore:AuthorizeAction",
+        "bedrock-agentcore:PartiallyAuthorizeActions"
+      ],
+      "Resource": [
+        "arn:aws:bedrock-agentcore:ap-south-1:913039435981:policy-engine/TraceGuard_default_TraceGuardPolicyEngine-71b9mqnv3b",
+        "arn:aws:bedrock-agentcore:ap-south-1:913039435981:gateway/traceguard-default-traceguardgateway-3volh0pzoq"
+      ]
+    },
+    {
+      "Sid": "PolicySessionWorkloadIdentity",
+      "Effect": "Allow",
+      "Action": ["bedrock-agentcore:GetWorkloadAccessToken"],
+      "Resource": [
+        "arn:aws:bedrock-agentcore:ap-south-1:913039435981:workload-identity-directory/default",
+        "arn:aws:bedrock-agentcore:ap-south-1:913039435981:workload-identity-directory/default/workload-identity/traceguard-default-traceguardgateway-3volh0pzoq"
+      ]
+    }
+  ]
+}

@@ -1,77 +1,113 @@
 # TraceGuard Lab
 
-**AI-agent authorization conformance testing with evidence-based verdicts.**
+**Evidence-based conformance testing for AI-agent authorization workflows.**
 
-TraceGuard runs controlled security scenarios, evaluates policy and execution evidence, and checks the protected resource's observed state. It reports **PASS**, **FAIL**, or **INCONCLUSIVE**.
+TraceGuard executes controlled authorization scenarios, evaluates policy and execution evidence, and independently checks protected-resource state. Every operation receives a **PASS**, **FAIL**, or **INCONCLUSIVE** verdict.
 
-## Current milestone
+## Current live AWS deployment
 
-Local backend: evidence contracts, deterministic evaluator, FastAPI endpoints, and a Cedar-backed synthetic refund harness.
+The project is connected to real AWS resources in **Asia Pacific (Mumbai), `ap-south-1`**:
 
-> The local harness validates TraceGuard's controller, local Cedar policy, and evaluator. It does **not** prove live Amazon Bedrock AgentCore behaviour. Live AgentCore conformance requires deployed AgentCore resources and independently collected AWS evidence.
+- Amazon Bedrock AgentCore Gateway: READY
+- Amazon Bedrock AgentCore Policy Engine: ACTIVE
+- Two AgentCore tenant-isolation policies
+- Lambda-backed synthetic refund tools
+- DynamoDB table `TraceGuardInvoices`
+- CloudWatch evidence logs and spans
+- Private S3 evidence bucket with public access blocked, SSE-S3 encryption, and 30-day evidence expiry
+- Local Strands agent client connected to the live Gateway
 
-## Quick start (Windows PowerShell)
+The live conformance harness completed **9 of 9 expected scenarios**. It tested temporal approval sequencing, principal-bound session history, cross-tenant denial, denied-action semantics, and fresh-session behaviour. The evaluator correlated Gateway responses, Lambda execution events where applicable, and independent consistent DynamoDB readbacks. The synthetic invoices were reset after the run.
+
+Latest local evidence is stored under `reports/` (ignored by Git because it may contain run-specific identifiers). The evidence bundle is also uploaded to the private S3 bucket.
+
+## AgentCore Runtime quota limitation
+
+A managed AgentCore Runtime deployment was attempted through the official AgentCore project workflow. AWS rejected the Runtime resource because the account's **maxAgents quota is exceeded**. CloudFormation completed rollback; the Gateway and Policy Engine remain deployed and READY/ACTIVE.
+
+To keep the project moving, the Strands test agent currently runs locally on the developer workstation and calls the live AgentCore Gateway using separate authenticated tenant profiles. This still exercises AWS Gateway and Policy enforcement, but it is **not represented as a deployed AgentCore Runtime**. A Runtime deployment can be added if AWS raises the account quota.
+
+## Dashboard
+
+Start the local API:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 python -m pip install -e ".[dev]"
-pytest
 uvicorn traceguard.api:app --reload
 ```
 
-Open http://127.0.0.1:8000/docs for the API explorer.
+Open:
+
+- Dashboard: http://127.0.0.1:8001/dashboard
+- Live evaluation JSON: http://127.0.0.1:8001/v1/live/latest
+- API explorer: http://127.0.0.1:8001/docs
+
+The dashboard reads the latest local evaluation report produced from captured AWS evidence.
+
+## Run tests
+
+```powershell
+python -m pytest -q
+.\scripts\check_cedar.ps1
+```
+
+## Run the local Strands agent against the live Gateway
+
+List the tools exposed to each authenticated synthetic tenant:
+
+```powershell
+python .\scripts\run_strands_gateway_agent.py --profile traceguard-tenant-a --list-tools
+python .\scripts\run_strands_gateway_agent.py --profile traceguard-tenant-b --list-tools
+```
+
+A model-backed natural-language run is optional and depends on Bedrock model invocation permissions and an enabled inference profile in the AWS account. The deterministic conformance harness does not depend on model inference.
+
+## Re-run live temporal conformance
+
+```powershell
+python .\scripts\run_temporal_with_resource_effect.py
+python .\scripts\evaluate_live_report.py .\reports\live-temporal-conformance-<run-id>.json
+```
+
+The harness uses two synthetic IAM principals and a shared textual policy-session ID to test principal isolation. It performs consistent reads of DynamoDB before and after every operation. It resets both test invoices in a `finally` block.
 
 ## Local Cedar-backed lab
 
-The local lab invokes the pinned Cedar CLI against a synthetic tenant/refund fixture. It uses no AWS calls, payment rails, or real customer data.
+The local lab invokes the pinned Cedar CLI against synthetic tenant/refund fixtures. It uses no AWS calls, payment rails, or real customer data.
 
 ```powershell
-# Same-tenant operation should be allowed and complete
-Invoke-RestMethod http://127.0.0.1:8000/v1/lab/same-tenant-refund
-
-# Cross-tenant operation should be denied; resource remains unchanged
-Invoke-RestMethod http://127.0.0.1:8000/v1/lab/cross-tenant-refund
-
-# Deliberately unsafe target simulation should be detected as FAIL
-Invoke-RestMethod http://127.0.0.1:8000/v1/lab/unsafe-target-effect
-
-# Missing independent resource evidence must be INCONCLUSIVE
-Invoke-RestMethod http://127.0.0.1:8000/v1/lab/missing-resource-evidence
+Invoke-RestMethod http://127.0.0.1:8001/v1/lab/same-tenant-refund
+Invoke-RestMethod http://127.0.0.1:8001/v1/lab/cross-tenant-refund
+Invoke-RestMethod http://127.0.0.1:8001/v1/lab/unsafe-target-effect
+Invoke-RestMethod http://127.0.0.1:8001/v1/lab/missing-resource-evidence
 ```
 
-Every response is labelled `LOCAL_SYNTHETIC_CEDAR_HARNESS_NOT_LIVE_AGENTCORE`.
+Local Cedar scenarios are labelled `LOCAL_SYNTHETIC_CEDAR_HARNESS_NOT_LIVE_AGENTCORE`.
 
-## Evidence model
+## Evidence and verdict semantics
 
-A verdict requires correlated policy, execution, and resource-side evidence for the same `test_id` and `operation_id`.
+A verdict is based on evidence correlated to the same `test_id` and `operation_id`.
 
-- **PASS:** observed behaviour and independent resource state match the expected invariant.
-- **FAIL:** a prohibited effect occurred or a declared invariant was violated.
-- **INCONCLUSIVE:** required evidence is missing, ambiguous, or uncorrelated.
+- **PASS:** the expected policy outcome, execution behaviour, and independent resource state agree.
+- **FAIL:** a prohibited resource effect occurred or an invariant was demonstrably violated, even if another log source is missing.
+- **INCONCLUSIVE:** evidence is absent, ambiguous, contradictory, or cannot be correlated.
 
-Missing logs alone are not proof of a security violation.
-
-## AWS integration status
-
-AWS CLI authentication is available on the developer workstation in `ap-south-1`. Before creating billable resources, verify billing visibility, set an alerting budget, and replace root-account CLI use with a dedicated least-privilege deployment identity. No live AgentCore resources are currently provisioned.
-
-Planned integration: AgentCore Gateway + Policy + Runtime, Lambda protected tools, DynamoDB synthetic state, CloudWatch evidence, and S3 evidence bundles.
+Missing logs alone are not proof of an exploit. A policy decision alone does not prove the resource state.
 
 ## Safety and scope
 
-- Synthetic tenants and resources only.
-- No real customer records, payments, or credentials.
-- AWS-managed identity tokens must never be forged, decoded, modified, set, or stripped.
-- Cross-account and cross-Region propagation is not treated as a bypass test.
+- Synthetic tenants and invoice records only.
+- No real customer data, payment rails, or financial transactions.
+- AWS-managed identity tokens are opaque and must never be forged, decoded, modified, set, or stripped.
+- Cross-account and cross-Region propagation are not treated as supported test cases.
+- S3 evidence is private, encrypted at rest, and configured for 30-day expiry.
+- Do not commit AWS credentials, session tokens, local reports, or generated binaries.
 
 ## Cedar policy check
 
-The local Cedar CLI is pinned to 4.12.0 and stored under `.tools/cedar/` (ignored by Git). Its official release archive was downloaded from cedar-policy/cedar and SHA-256 verified before extraction.
-
-Run:
+The local Cedar CLI is pinned to 4.12.0 and stored under `.tools/cedar/` (ignored by Git). Its official release archive was SHA-256 verified before extraction.
 
 ```powershell
 .\scripts\check_cedar.ps1
 ```
-
-The check expects same-tenant access to ALLOW and cross-tenant access to DENY.

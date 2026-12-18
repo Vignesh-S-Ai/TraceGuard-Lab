@@ -1,5 +1,8 @@
+import json
+
 from fastapi.testclient import TestClient
 
+from traceguard import api
 from traceguard.api import app
 
 client = TestClient(app)
@@ -9,6 +12,21 @@ def test_health_endpoint():
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json()["status"] == "ok"
+
+
+def test_dashboard_endpoint():
+    response = client.get("/dashboard")
+    assert response.status_code == 200
+    assert "TraceGuard Evidence Console" in response.text
+
+
+def test_latest_live_evaluation_endpoint(tmp_path, monkeypatch):
+    report = {"run_id": "test-run", "metrics": {"tests": 1}, "evaluations": []}
+    (tmp_path / "evaluation-test-run.json").write_text(json.dumps(report), encoding="utf-8")
+    monkeypatch.setattr(api, "REPORTS_DIR", tmp_path)
+    response = client.get("/v1/live/latest")
+    assert response.status_code == 200
+    assert response.json()["run_id"] == "test-run"
 
 
 def test_demo_endpoint_returns_pass_for_blocked_unauthorized_refund():

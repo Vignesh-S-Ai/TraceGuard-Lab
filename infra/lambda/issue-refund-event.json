@@ -1,0 +1,6 @@
+{
+  "invoiceId": "invoice-a-001",
+  "testId": "lambda-smoke",
+  "operationId": "issue-001",
+  "toolName": "issue_refund"
+}

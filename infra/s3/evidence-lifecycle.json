@@ -1,0 +1,11 @@
+{
+  "Rules": [
+    {
+      "ID": "ExpireTraceGuardEvidenceAfter30Days",
+      "Status": "Enabled",
+      "Filter": {"Prefix": "runs/"},
+      "Expiration": {"Days": 30},
+      "NoncurrentVersionExpiration": {"NoncurrentDays": 7}
+    }
+  ]
+}
