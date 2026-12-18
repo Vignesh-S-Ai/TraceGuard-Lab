@@ -7,7 +7,8 @@
 </style></head><body><main>
 <header class="top"><div><div class="eyebrow">Agent authorization test lab</div><h1>TraceGuard Evidence Console</h1></div><div class="status" id="status">â— CONNECTING TO AWS EVIDENCE</div></header>
 <p class="intro">Published snapshot of a live AgentCore conformance run, evaluated against policy decisions, execution evidence and independent DynamoDB readbacks. Missing evidence is never silently counted as success.</p>
-<div id="content"><div class="error">Loading latest evaluationâ€¦</div></div><div class="foot">Synthetic tenants and invoice records only Â· AWS evidence evaluated locally.</div>
+<p class="intro"><strong>Winter-season motivation:</strong> AI-assisted winter-relief reimbursement workflows need reliable approval and organisation-level isolation. This prototype tests that control layer using synthetic invoices; it is not a relief inventory or delivery application.</p>
+<div id="content"><div class="error">Loading latest evaluationâ€¦</div></div><div class="foot">Synthetic tenants and invoice records only Â· Public dashboard contains sanitized summary data; detailed evidence remains private.</div>
 </main><script>
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function pct(v){return v==null?"N/A":(v*100).toFixed(1)+"%";}
@@ -17,7 +18,7 @@ async function load(){
  try{
   var res=await fetch("./evaluation.json",{cache:"no-store"});if(!res.ok)throw new Error(await res.text());
   var data=await res.json(),m=data.metrics||{},rows=data.evaluations||[];
-  status.textContent="â— LIVE AWS EVIDENCE LOADED";
+  status.textContent="â— PUBLISHED AWS RUN SNAPSHOT";
   var tableRows=rows.map(function(r){return '<tr><td>'+esc(r.label)+'</td><td>'+esc(r.expected_decision)+'</td><td>'+esc(r.observed_decision)+'</td><td>'+esc(r.observed_resource_effect)+'</td><td><span class="pill '+esc(r.verdict)+'">'+esc(r.verdict)+'</span></td></tr>';}).join("");
   root.innerHTML=
   '<section class="grid">'+
