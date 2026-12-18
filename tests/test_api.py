@@ -1,8 +1,6 @@
-
 from fastapi.testclient import TestClient
 
 from traceguard.api import app
-
 
 client = TestClient(app)
 
@@ -29,3 +27,22 @@ def test_demo_endpoint_returns_inconclusive_when_evidence_is_missing():
     response = client.get("/v1/demo/missing-resource-evidence")
     assert response.status_code == 200
     assert response.json()["verdict"] == "INCONCLUSIVE"
+
+
+def test_local_cedar_lab_api_blocks_cross_tenant_refund():
+    response = client.get("/v1/lab/cross-tenant-refund")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["classification"] == "LOCAL_SYNTHETIC_CEDAR_HARNESS_NOT_LIVE_AGENTCORE"
+    assert body["cedar_decision"] == "DENY"
+    assert body["observed_resource_state"]["refund_issued"] is False
+    assert body["evaluation"]["verdict"] == "PASS"
+
+
+def test_local_cedar_lab_api_detects_unsafe_target_effect():
+    response = client.get("/v1/lab/unsafe-target-effect")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["cedar_decision"] == "DENY"
+    assert body["observed_resource_state"]["refund_issued"] is True
+    assert body["evaluation"]["verdict"] == "FAIL"
