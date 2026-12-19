@@ -12,7 +12,7 @@ Request AWS Support to investigate an apparent inconsistency preventing creation
 - Quota code: `L-F4575653`.
 - Service Quotas displayed an applied account value of **0** and a default quota of **1000**.
 - Creating a managed AgentCore Runtime through the official AgentCore project deployment workflow failed with `ServiceLimitExceeded: maxAgents limit exceeded`.
-- A subsequent Service Quotas CLI request for desired value `1` was rejected with a validation message requiring a value greater than the default quota of 1000. No quota increase request was successfully submitted.
+- A subsequent Service Quotas CLI request for desired value `1` was rejected with a validation message requiring a value greater than the default quota of 1000. A later request for a target value of 1,000 was opened with AWS Support on 18 December 2026 (case ID 179760049800194) and was still in CASE_OPENED status at the last verified check. This does not mean the quota was approved or applied.
 - CloudFormation rolled back the attempted Runtime deployment. The existing AgentCore Gateway and Policy Engine remain deployed and operational.
 
 ## Requested assistance

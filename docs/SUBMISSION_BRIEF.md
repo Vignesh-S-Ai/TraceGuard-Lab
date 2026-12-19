@@ -1,4 +1,4 @@
-# TraceGuard Lab: submission brief
+﻿# TraceGuard Lab: submission brief
 
 ## One-line pitch
 
@@ -21,27 +21,28 @@ TraceGuard tests the authorization and session-isolation layer such workflows de
 
 ## Observed verification
 
-- Automated tests: 25 passed.
+- Automated tests: 29 passed.
 - Cedar: same-tenant ALLOW and cross-tenant DENY.
 - Latest controlled live run: 9 PASS, 0 FAIL, 0 INCONCLUSIVE.
 - Evidence completeness and resource-effect agreement: 100% for this single controlled run. These are initial results, not a statistically generalizable benchmark.
 
 ## AWS implementation
 
-- Amazon Bedrock AgentCore Gateway and Policy Engine, Mumbai (ap-south-1).
+- Gemini-backed Strands agent client with Amazon Bedrock AgentCore Gateway and Policy Engine, Mumbai (ap-south-1).
 - AWS IAM synthetic tenant principals.
 - AWS Lambda tool target.
 - Amazon DynamoDB synthetic resource state.
 - Amazon CloudWatch logs and traces.
 - Private Amazon S3 evidence bucket with public access blocked, default encryption, and 30-day lifecycle.
-- Separate S3 static website for a sanitized public dashboard snapshot.
+- Public read-only FastAPI showcase on ECS/Fargate behind HTTPS API Gateway and a VPC-attached Lambda origin proxy; direct ECS application-port ingress is restricted to the proxy security group. The dashboard serves a sanitized evaluation snapshot.
 
-**Deployment limitation:** AWS rejected managed AgentCore Runtime creation because the account's applied maxAgents quota is zero. The deployed Gateway and Policy Engine remain operational. The Strands test client runs locally and calls the live Gateway; this submission does not claim a managed AgentCore Runtime or a cloud-hosted FastAPI API.
+**Deployment limitation:** AWS rejected managed AgentCore Runtime creation because the account's applied maxAgents quota is zero. The deployed Gateway and Policy Engine remain operational. Gemini-backed Strands runs locally on VICTUS and calls the live Gateway; the public ECS/FastAPI showcase serves only sanitized read-only data and disables agent actions. This submission does not claim a managed AgentCore Runtime.
 
 ## Links
 
 - Repository: https://github.com/Vignesh-S-Ai/TraceGuard-Lab
-- Public dashboard: http://traceguard-showcase-913039435981-ap-south-1.s3-website.ap-south-1.amazonaws.com/
+- Public dashboard: https://wiz5jmdko3.execute-api.ap-south-1.amazonaws.com/dashboard
+- Public health check: https://wiz5jmdko3.execute-api.ap-south-1.amazonaws.com/health
 - Local interactive dashboard for recording: http://127.0.0.1:8001/dashboard
 
 ## AI-tool disclosure
@@ -51,3 +52,4 @@ ChatGPT (OpenAI) assisted with architecture exploration, AWS documentation inter
 ## Demo video
 
 Keep the YouTube recording under three minutes. Show the working dashboard, one denied action, one allowed action, the same-session cross-tenant isolation scenario, AWS services, and the documented Runtime limitation. Set the video to Public or Unlisted and verify it in a signed-out browser before submitting.
+

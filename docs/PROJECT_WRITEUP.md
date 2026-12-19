@@ -86,7 +86,7 @@ These figures describe one controlled run with a small, fixed scenario set. They
 
 The AWS account's applied **Total Agents per Account** quota in `ap-south-1` is currently zero. A managed AgentCore Runtime deployment was rejected with `maxAgents limit exceeded`; CloudFormation rolled back and the deployed Gateway and Policy Engine remain available.
 
-The fallback Strands client runs locally on the developer workstation and calls the live AWS Gateway using separate IAM tenant profiles. Therefore, this project demonstrates live Gateway and Policy enforcement, but does not claim that a managed AgentCore Runtime was deployed. The Service Quotas API marks the quota adjustable, but the attempted request for a value of one was rejected because the API reports a default quota of 1,000. A support-side quota correction or approval is needed before a managed Runtime can be deployed in this account and Region.
+The fallback Strands client runs locally on the developer workstation and calls the live AWS Gateway using separate IAM tenant profiles. Therefore, this project demonstrates live Gateway and Policy enforcement, but does not claim that a managed AgentCore Runtime was deployed. The Service Quotas API marks the quota adjustable, but the attempted request for a value of one was rejected because the API reports a default quota of 1,000. A later quota request for a target value of 1,000 was opened with AWS Support on 18 December 2026 and remains pending. Earlier request history includes a closed request. The managed Runtime must remain marked as not deployed until the applied quota is usable and a deployment succeeds.
 
 ## Limitations and next steps
 
@@ -94,7 +94,7 @@ The fallback Strands client runs locally on the developer workstation and calls 
 - Add supported intermediary and same-account/Region multi-hop propagation tests after the managed Runtime quota is available.
 - Add automated policy-update invalidation tests and measure the old-session 409/new-session recovery path.
 - Add a repeatable baseline comparison between functional-only tests, native policy observability, and TraceGuard's correlated evidence evaluator.
-- Add model-backed natural-language agent execution when the account's Bedrock model invocation permissions and inference profile are configured.
+- Gemini-backed natural-language execution has been verified through Strands and the live AgentCore Gateway. The remaining deployment milestone is to host the prepared agent in managed AgentCore Runtime after the account quota is resolved.
 
 ## Reproducibility
 

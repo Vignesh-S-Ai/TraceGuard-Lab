@@ -1,4 +1,4 @@
-# AWS deployment and verification notes
+﻿# AWS deployment and verification notes
 
 ## Deployed resources
 
@@ -22,13 +22,11 @@ The fallback is a local Strands process that connects to the deployed AgentCore 
 
 ## Public demonstration dashboard
 
-A separate S3 website bucket hosts a sanitized static snapshot for judges:
+The public read-only FastAPI showcase runs on ECS/Fargate behind HTTPS API Gateway and a VPC-attached Lambda origin proxy. The ECS security group allows TCP 8001 only from the proxy Lambda security group. The proxy discovers the running task ENI through a private ECS interface endpoint. The dashboard serves a sanitized evaluation snapshot; public agent chat and scenario execution are disabled.
 
-- URL: http://traceguard-showcase-913039435981-ap-south-1.s3-website.ap-south-1.amazonaws.com/
-- Only the dashboard HTML and a reduced evaluation JSON are public.
-- The public JSON omits AWS ARNs, account identifiers, test IDs, operation IDs, and detailed evidence.
-- The original evidence bucket remains private, encrypted, and lifecycle-managed.
-- S3 website endpoints use HTTP. The public page is a static snapshot; the FastAPI dashboard/API remains local.
+- Public dashboard: https://wiz5jmdko3.execute-api.ap-south-1.amazonaws.com/dashboard
+- Health: https://wiz5jmdko3.execute-api.ap-south-1.amazonaws.com/health
+- Direct ECS public-IP access on TCP 8001 is expected to fail.
 
 ## Live temporal test evidence
 
@@ -42,3 +40,5 @@ The evaluator report records 9/9 PASS, 100% evidence completeness, 100% resource
 python .\scripts\run_temporal_with_resource_effect.py
 python .\scripts\evaluate_live_report.py .\reports\live-temporal-conformance-<run-id>.json
 ```
+
+

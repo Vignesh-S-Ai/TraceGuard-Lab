@@ -5,12 +5,11 @@ from bedrock_agentcore.identity.auth import requires_wat
 from bedrock_agentcore.runtime import BedrockAgentCoreApp
 from mcp_proxy_for_aws.client import aws_iam_streamablehttp_client
 from strands import Agent
-from strands.models import BedrockModel
 from strands.tools.mcp import MCPClient
+from model.load import load_model
 
 REGION = os.getenv("AWS_REGION", "ap-south-1")
 GATEWAY_URL = os.getenv("TRACEGUARD_GATEWAY_URL", "")
-MODEL_ID = os.getenv("TRACEGUARD_MODEL_ID", "amazon.nova-micro-v1:0")
 ALLOWED_TOOLS = {"read_invoice", "approve_refund", "issue_refund"}
 
 SYSTEM_PROMPT = """You are the TraceGuard test agent.
@@ -94,7 +93,7 @@ def create_app() -> BedrockAgentCoreApp:
         with mcp_client:
             gateway_tools = mcp_client.list_tools_sync()
             agent = Agent(
-                model=BedrockModel(model_id=MODEL_ID, region_name=REGION),
+                model=load_model(),
                 tools=gateway_tools,
                 system_prompt=SYSTEM_PROMPT,
             )

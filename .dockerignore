@@ -1,0 +1,14 @@
+.git
+.venv
+.tools
+.pytest_cache
+__pycache__
+*.py[cod]
+.env
+.env.*
+!.env.example
+reports
+deliverables
+*.zip
+*.pdf
+*.pptx

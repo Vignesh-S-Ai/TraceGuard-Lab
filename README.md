@@ -1,4 +1,4 @@
-# TraceGuard Lab
+﻿# TraceGuard Lab
 
 **Evidence-based conformance testing for AI-agent authorization workflows.**
 
@@ -51,12 +51,12 @@ The dashboard reads the latest local evaluation report produced from captured AW
 
 ### Public demo dashboard
 
-A sanitized, static snapshot of the latest controlled AWS run is hosted on Amazon S3 website hosting:
+The public read-only FastAPI showcase is hosted on ECS/Fargate behind HTTPS API Gateway and a VPC-attached Lambda origin proxy:
 
-- **Public dashboard:** http://traceguard-showcase-913039435981-ap-south-1.s3-website.ap-south-1.amazonaws.com/
+- **Public dashboard:** https://wiz5jmdko3.execute-api.ap-south-1.amazonaws.com/dashboard
 - The public snapshot contains scenario labels, expected/observed decisions, resource-effect outcomes, verdicts, and aggregate metrics only.
 - It excludes account ARNs, test/operation identifiers, credentials, and detailed evidence. Full run evidence remains in the separate private, encrypted evidence bucket.
-- This is a published snapshot, not a live API. The interactive FastAPI dashboard remains available locally at the URLs above.
+- The dashboard serves a sanitized evaluation snapshot, not live telemetry. Public agent chat and scenario execution are disabled. The interactive local operator workflow remains available on VICTUS.
 
 ## Run tests
 
@@ -65,6 +65,27 @@ python -m pytest -q
 .\scripts\check_cedar.ps1
 ```
 
+## Model provider configuration
+
+The Strands agent uses one provider factory in `agentcore-cli-project/app/agent/model/load.py`. Agent orchestration, Gateway tools, authorization policies, and investigation prompts are provider-independent.
+
+Configure the model with environment variables (never commit API keys):
+
+```powershell
+$env:TRACEGUARD_LLM_PROVIDER = "gemini"
+$env:TRACEGUARD_GEMINI_MODEL_ID = "gemini-3.5-flash-lite"
+$env:GEMINI_API_KEY = "<set securely in your local shell>"
+```
+
+To move to Amazon Bedrock later, change only the provider configuration and model ID:
+
+```powershell
+$env:TRACEGUARD_LLM_PROVIDER = "bedrock"
+$env:TRACEGUARD_BEDROCK_MODEL_ID = "<model or inference-profile ID approved for this account>"
+$env:AWS_REGION = "ap-south-1"
+```
+
+The AgentCore runtime project declares both provider SDKs. Local development uses the same factory; `google-genai` is installed in the ignored `.tools/gemini-sdk/` directory to avoid changing dependencies of an already-running local API process. The `.env.example` file documents variable names only and contains no credentials.
 ## Run the local Strands agent against the live Gateway
 
 List the tools exposed to each authenticated synthetic tenant:
@@ -74,7 +95,7 @@ python .\scripts\run_strands_gateway_agent.py --profile traceguard-tenant-a --li
 python .\scripts\run_strands_gateway_agent.py --profile traceguard-tenant-b --list-tools
 ```
 
-A model-backed natural-language run is optional and depends on Bedrock model invocation permissions and an enabled inference profile in the AWS account. The deterministic conformance harness does not depend on model inference.
+The natural-language integration was verified with Gemini through Strands and the live AgentCore Gateway. Gemini supplies reasoning; AgentCore Gateway and its Policy Engine continue to enforce tool authorization. The deterministic conformance harness does not depend on model inference.
 
 ## Re-run live temporal conformance
 
@@ -132,3 +153,20 @@ The local Cedar CLI is pinned to 4.12.0 and stored under `.tools/cedar/` (ignore
 ```powershell
 .\scripts\check_cedar.ps1
 ```
+
+
+## Final submission materials
+
+- [References and practice links](docs/REFERENCES_AND_PRACTICE.md)
+- [Final demo runbook](docs/FINAL_DEMO_RUNBOOK.md)
+- [Final submission checklist](docs/FINAL_SUBMISSION_CHECKLIST.md)
+- [Final presentation (PPTX)](deliverables/TraceGuard_AI_Final_Presentation.pptx)
+- [Final presentation (PDF)](deliverables/TraceGuard_AI_Final_Presentation.pdf)
+- [Complete submission package (ZIP)](deliverables/TraceGuard_AI_Final_Submission_Pack.zip)
+
+
+## Public deployment security boundary
+
+The public HTTPS dashboard is served through API Gateway -> the VPC-attached `traceguard-origin-proxy` Lambda -> the ECS task private ENI. The ECS security group permits TCP 8001 only from the proxy Lambda security group. The Lambda discovers the current RUNNING task with ECS ListTasks/DescribeTasks through a private ECS interface VPC endpoint, so ordinary task replacement does not require a manual IP update. A last-known private-IP fallback is configured for temporary ECS control-plane discovery failures. Direct public access to the ECS origin was tested and timed out; the HTTPS dashboard remains operational. Public mode serves only the sanitized evaluation snapshot and disables operator actions at the application layer.
+
+

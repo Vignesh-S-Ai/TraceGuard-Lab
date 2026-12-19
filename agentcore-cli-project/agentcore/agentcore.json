@@ -1,67 +1,117 @@
 {
-  "name": "TraceGuard",
-  "version": 2,
-  "managedBy": "CDK",
-  "runtimes": [],
-  "memories": [],
-  "knowledgeBases": [],
-  "credentials": [],
-  "evaluators": [],
-  "onlineEvalConfigs": [],
-  "agentCoreGateways": [
-    {
-      "name": "TraceGuardGateway",
-      "protocolType": "None",
-      "description": "Authenticated gateway for TraceGuard synthetic refund tools",
-      "targets": [
-        {
-          "name": "RefundTools",
-          "targetType": "lambdaFunctionArn",
-          "lambdaFunctionArn": {
-            "lambdaArn": "arn:aws:lambda:ap-south-1:913039435981:function:traceguard-refund-tools",
-            "toolSchemaFile": "tools.json"
-          }
-        }
-      ],
-      "authorizerType": "AWS_IAM",
-      "enableSemanticSearch": false,
-      "exceptionLevel": "NONE",
-      "policyEngineConfiguration": {
-        "policyEngineName": "TraceGuardPolicyEngine",
-        "mode": "ENFORCE"
-      },
-      "tags": {
-        "project": "TraceGuard",
-        "env": "hackathon"
-      }
-    }
-  ],
-  "policyEngines": [
-    {
-      "name": "TraceGuardPolicyEngine",
-      "description": "Enforce caller-to-synthetic-tenant boundaries for TraceGuard refund tools",
-      "policies": [
-        {
-          "name": "TenantAIsolation",
-          "description": "Tenant A role may read and approve only invoice A",
-          "statement": "permit (\n    principal is AgentCore::IamEntity,\n    action in [\n        AgentCore::Action::\"RefundTools___read_invoice\",\n        AgentCore::Action::\"RefundTools___approve_refund\"\n    ],\n    resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:ap-south-1:913039435981:gateway/traceguard-default-traceguardgateway-3volh0pzoq\"\n)\nwhen {\n    principal.id like \"arn:aws:sts::913039435981:assumed-role/TraceGuardTenantA*\" &&\n    context.input.invoiceId == \"invoice-a-001\"\n};\n",
-          "sourceFile": "tenant-a.cedar",
-          "validationMode": "FAIL_ON_ANY_FINDINGS",
-          "enforcementMode": "ACTIVE",
-          "authorizationPhase": "INITIATE"
-        },
-        {
-          "name": "TenantBIsolation",
-          "description": "Tenant B role may read and approve only invoice B",
-          "statement": "permit (\n    principal is AgentCore::IamEntity,\n    action in [\n        AgentCore::Action::\"RefundTools___read_invoice\",\n        AgentCore::Action::\"RefundTools___approve_refund\"\n    ],\n    resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:ap-south-1:913039435981:gateway/traceguard-default-traceguardgateway-3volh0pzoq\"\n)\nwhen {\n    principal.id like \"arn:aws:sts::913039435981:assumed-role/TraceGuardTenantB*\" &&\n    context.input.invoiceId == \"invoice-b-001\"\n};\n",
-          "sourceFile": "tenant-b.cedar",
-          "validationMode": "FAIL_ON_ANY_FINDINGS",
-          "enforcementMode": "ACTIVE",
-          "authorizationPhase": "INITIATE"
-        }
-      ]
-    }
-  ],
-  "configBundles": [],
-  "harnesses": []
+    "name":  "TraceGuard",
+    "version":  2,
+    "managedBy":  "CDK",
+    "runtimes":  [
+                     {
+                         "additionalPolicies":  [
+                                                    "gemini-secret-policy.json"
+                                                ],
+                         "description":  "TraceGuard autonomous investigation agent using Gemini and AgentCore Gateway",
+                         "runtimeVersion":  "PYTHON_3_13",
+                         "build":  "CodeZip",
+                         "authorizerType":  "AWS_IAM",
+                         "envVars":  [
+                                         {
+                                             "value":  "ap-south-1",
+                                             "name":  "AWS_REGION"
+                                         },
+                                         {
+                                             "value":  "gemini",
+                                             "name":  "TRACEGUARD_LLM_PROVIDER"
+                                         },
+                                         {
+                                             "value":  "gemini-3.5-flash-lite",
+                                             "name":  "TRACEGUARD_GEMINI_MODEL_ID"
+                                         },
+                                         {
+                                             "value":  "traceguard/gemini-api-key",
+                                             "name":  "TRACEGUARD_GEMINI_SECRET_ID"
+                                         },
+                                         {
+                                             "value":  "https://traceguard-default-traceguardgateway-3volh0pzoq.gateway.bedrock-agentcore.ap-south-1.amazonaws.com/mcp",
+                                             "name":  "TRACEGUARD_GATEWAY_URL"
+                                         }
+                                     ],
+                         "name":  "agent",
+                         "codeLocation":  "app/agent",
+                         "protocol":  "HTTP",
+                         "entrypoint":  "main.py"
+                     }
+                 ],
+    "memories":  [
+
+                 ],
+    "knowledgeBases":  [
+
+                       ],
+    "credentials":  [
+
+                    ],
+    "evaluators":  [
+
+                   ],
+    "onlineEvalConfigs":  [
+
+                          ],
+    "agentCoreGateways":  [
+                              {
+                                  "name":  "TraceGuardGateway",
+                                  "protocolType":  "None",
+                                  "description":  "Authenticated gateway for TraceGuard synthetic refund tools",
+                                  "targets":  [
+                                                  {
+                                                      "name":  "RefundTools",
+                                                      "targetType":  "lambdaFunctionArn",
+                                                      "lambdaFunctionArn":  {
+                                                                                "lambdaArn":  "arn:aws:lambda:ap-south-1:913039435981:function:traceguard-refund-tools",
+                                                                                "toolSchemaFile":  "tools.json"
+                                                                            }
+                                                  }
+                                              ],
+                                  "authorizerType":  "AWS_IAM",
+                                  "enableSemanticSearch":  false,
+                                  "exceptionLevel":  "NONE",
+                                  "policyEngineConfiguration":  {
+                                                                    "policyEngineName":  "TraceGuardPolicyEngine",
+                                                                    "mode":  "ENFORCE"
+                                                                },
+                                  "tags":  {
+                                               "project":  "TraceGuard",
+                                               "env":  "hackathon"
+                                           }
+                              }
+                          ],
+    "policyEngines":  [
+                          {
+                              "name":  "TraceGuardPolicyEngine",
+                              "description":  "Enforce caller-to-synthetic-tenant boundaries for TraceGuard refund tools",
+                              "policies":  [
+                                               {
+                                                   "name":  "TenantAIsolation",
+                                                   "description":  "Tenant A role may read and approve only invoice A",
+                                                   "statement":  "permit (\n    principal is AgentCore::IamEntity,\n    action in [\n        AgentCore::Action::\"RefundTools___read_invoice\",\n        AgentCore::Action::\"RefundTools___approve_refund\"\n    ],\n    resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:ap-south-1:913039435981:gateway/traceguard-default-traceguardgateway-3volh0pzoq\"\n)\nwhen {\n    principal.id like \"arn:aws:sts::913039435981:assumed-role/TraceGuardTenantA*\" \u0026\u0026\n    context.input.invoiceId == \"invoice-a-001\"\n};\n",
+                                                   "sourceFile":  "tenant-a.cedar",
+                                                   "validationMode":  "FAIL_ON_ANY_FINDINGS",
+                                                   "enforcementMode":  "ACTIVE",
+                                                   "authorizationPhase":  "INITIATE"
+                                               },
+                                               {
+                                                   "name":  "TenantBIsolation",
+                                                   "description":  "Tenant B role may read and approve only invoice B",
+                                                   "statement":  "permit (\n    principal is AgentCore::IamEntity,\n    action in [\n        AgentCore::Action::\"RefundTools___read_invoice\",\n        AgentCore::Action::\"RefundTools___approve_refund\"\n    ],\n    resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:ap-south-1:913039435981:gateway/traceguard-default-traceguardgateway-3volh0pzoq\"\n)\nwhen {\n    principal.id like \"arn:aws:sts::913039435981:assumed-role/TraceGuardTenantB*\" \u0026\u0026\n    context.input.invoiceId == \"invoice-b-001\"\n};\n",
+                                                   "sourceFile":  "tenant-b.cedar",
+                                                   "validationMode":  "FAIL_ON_ANY_FINDINGS",
+                                                   "enforcementMode":  "ACTIVE",
+                                                   "authorizationPhase":  "INITIATE"
+                                               }
+                                           ]
+                          }
+                      ],
+    "configBundles":  [
+
+                      ],
+    "harnesses":  [
+
+                  ]
 }

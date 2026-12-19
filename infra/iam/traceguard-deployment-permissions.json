@@ -1,0 +1,22 @@
+{
+    "Version":  "2012-10-17",
+    "Statement":  [
+                      {
+                          "Effect":  "Allow",
+                          "Sid":  "AssumeOnlyMumbaiCdkBootstrapRoles",
+                          "Resource":  [
+                                           "arn:aws:iam::913039435981:role/cdk-hnb659fds-deploy-role-913039435981-ap-south-1",
+                                           "arn:aws:iam::913039435981:role/cdk-hnb659fds-file-publishing-role-913039435981-ap-south-1",
+                                           "arn:aws:iam::913039435981:role/cdk-hnb659fds-image-publishing-role-913039435981-ap-south-1",
+                                           "arn:aws:iam::913039435981:role/cdk-hnb659fds-lookup-role-913039435981-ap-south-1"
+                                       ],
+                          "Action":  "sts:AssumeRole"
+                      },
+                      {
+                          "Effect":  "Allow",
+                          "Sid":  "ReadCallerIdentity",
+                          "Resource":  "*",
+                          "Action":  "sts:GetCallerIdentity"
+                      }
+                  ]
+}
